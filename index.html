@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1분 만에 끝나는 내게 맞는 AI 비서 찾기 테스트</title>
+<meta name="description" content="질문 5개로 나에게 맞는 AI 비서 조합을 찾아드려요. 일상 실행형, 리서치형, 투트랙, PC 빌더형 중 나는?">
+<meta property="og:title" content="1분 만에 끝나는 내게 맞는 AI 비서 찾기 테스트">
+<meta property="og:description" content="질문 5개로 나에게 맞는 AI 비서 조합 찾기 — 나는 어떤 유형?">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --bg:#f2f4f6; --card:#fff; --text:#191f28; --sub:#4e5968; --muted:#8b95a1; --line:#e5e8eb;
+    --blue:#3182f6; --blue-weak:#e8f3ff; --blue-dark:#1b64da; --radius:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.5;letter-spacing:-0.01em;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:480px;margin:0 auto;padding:20px 16px calc(40px + env(safe-area-inset-bottom));min-height:100svh;display:flex;flex-direction:column}
+  .screen{display:none;flex-direction:column;flex:1}
+  .screen.active{display:flex;animation:in .3s ease}
+  @keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+  .btn{display:block;width:100%;border:0;border-radius:16px;padding:17px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:transform .05s,background .15s;text-align:center;text-decoration:none}
+  .btn:active{transform:scale(.98)}
+  .btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:var(--blue-dark)}
+  .btn-sub{background:var(--blue-weak);color:var(--blue)}
+  .btn-ghost{background:transparent;color:var(--sub);font-size:15px;font-weight:600}
+  /* intro */
+  .intro{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 4px}
+  .pill{align-self:flex-start;background:var(--blue-weak);color:var(--blue);font-weight:700;font-size:13px;padding:6px 11px;border-radius:999px}
+  .intro h1{font-size:30px;line-height:1.3;margin:16px 0 10px;font-weight:800;letter-spacing:-0.035em}
+  .intro p{color:var(--sub);font-size:16px;margin:0}
+  .emoji-row{font-size:44px;margin:36px 0;display:flex;gap:10px}
+  .intro .meta{display:flex;gap:16px;color:var(--muted);font-size:14px;margin-bottom:28px}
+  /* quiz */
+  .top{display:flex;align-items:center;gap:10px;padding:4px 0 18px}
+  .back{border:0;background:none;font-size:24px;color:var(--sub);cursor:pointer;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;padding:0}
+  .back:hover{background:#e5e8eb}
+  .back[hidden]{visibility:hidden;display:grid}
+  .bar{flex:1;height:6px;background:#e5e8eb;border-radius:99px;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .35s ease}
+  .step{font-size:13px;font-weight:700;color:var(--muted);min-width:34px;text-align:right}
+  .qcard{background:var(--card);border-radius:24px;padding:26px 20px 20px}
+  .qnum{color:var(--blue);font-weight:800;font-size:14px}
+  .qtext{font-size:22px;font-weight:800;line-height:1.38;margin:6px 0 22px;letter-spacing:-0.03em}
+  .opts{display:grid;gap:10px}
+  .opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;
+    padding:16px;font:inherit;font-size:16px;font-weight:600;color:var(--text);cursor:pointer;transition:all .15s}
+  .opt:hover{border-color:#c9dffd;background:#fafcff}
+  .opt.picked{border-color:var(--blue);background:var(--blue-weak);color:var(--blue-dark)}
+  .opt .e{font-size:22px;flex:0 0 28px;text-align:center}
+  /* result */
+  .rhead{text-align:center;padding:14px 4px 22px}
+  .rlabel{font-size:14px;color:var(--muted);font-weight:600}
+  .remoji{font-size:64px;margin:10px 0 4px}
+  .rtype{display:inline-block;background:var(--blue-weak);color:var(--blue);font-weight:800;font-size:14px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+  .rtitle{font-size:26px;font-weight:800;line-height:1.3;margin:0 0 8px;letter-spacing:-0.03em}
+  .rdesc{color:var(--sub);font-size:15.5px;margin:0}
+  .card{background:var(--card);border-radius:var(--radius);padding:20px;margin-bottom:12px}
+  .card h3{font-size:16px;margin:0 0 12px}
+  .tips{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+  .tips li{display:flex;gap:10px;font-size:14.5px;color:var(--sub)}
+  .tips li::before{content:"✓";color:var(--blue);font-weight:800;flex:0 0 auto}
+  .svc{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+  .svc:first-of-type{border-top:0;padding-top:0}
+  .svc:last-child{padding-bottom:0}
+  .svc-top{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit}
+  .icon{flex:0 0 48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px}
+  .icon.pk{background:#eafaf0}.icon.mu{background:#eef0ff}.icon.cl{background:#fdf1ea}.icon.as{background:#f1f3f5}
+  .svc .bt{font-weight:700;font-size:16px}
+  .svc .bd{font-size:13px;color:var(--sub);margin-top:1px}
+  .arrow{margin-left:auto;color:#b0b8c1;font-size:20px}
+  .code-row{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:6px 6px 6px 14px}
+  .code-row .lbl{font-size:12px;color:var(--muted)}
+  .code-row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:15px;letter-spacing:.04em}
+  .copy-code{margin-left:auto;border:0;background:#fff;color:var(--blue);font:inherit;font-weight:700;font-size:13px;padding:9px 14px;border-radius:9px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .go{font-size:14px;padding:13px}
+  .share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
+  .share-row .btn{font-size:15px;padding:15px 8px}
+  .threads-btn{display:flex;align-items:center;gap:14px;background:#000;color:#fff;text-decoration:none;border-radius:var(--radius);
+    padding:16px 18px;margin-top:12px;font-size:14px;line-height:1.4;transition:transform .05s}
+  .threads-btn:active{transform:scale(.98)}
+  .threads-btn svg{flex:0 0 28px;width:28px;height:28px}
+  .threads-btn b{font-size:15.5px}
+  .threads-btn .arrow{color:#8b95a1}
+  .fine{font-size:12px;color:var(--muted);text-align:center;margin-top:20px;line-height:1.7}
+  .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:rgba(25,31,40,.92);
+    color:#fff;font-size:14px;font-weight:600;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;white-space:nowrap}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <!-- 시작 -->
+  <section class="screen active" id="s-intro">
+    <div class="intro">
+      <span class="pill">⏱ 1분 · 질문 5개</span>
+      <h1>내게 맞는<br>AI 비서 찾기 테스트</h1>
+      <p>쓰는 습관과 귀찮은 포인트만 알려주세요.<br>딱 맞는 AI 비서 조합을 골라드려요.</p>
+      <div class="emoji-row" aria-hidden="true">📱 📚 💻 🤝</div>
+      <div class="meta"><span>👥 4가지 유형</span><span>🔒 개인정보 수집 없음</span></div>
+      <button class="btn btn-primary" id="start">테스트 시작하기</button>
+    </div>
+  </section>
+
+  <!-- 질문 -->
+  <section class="screen" id="s-quiz">
+    <div class="top">
+      <button class="back" id="back" aria-label="이전 질문">‹</button>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="5"><i id="bar"></i></div>
+      <span class="step" id="step">1/5</span>
+    </div>
+    <div class="qcard" id="qcard"></div>
+  </section>
+
+  <!-- 결과 -->
+  <section class="screen" id="s-result">
+    <div id="result"></div>
+    <div class="share-row">
+      <button class="btn btn-primary" id="share">내 결과 공유하기</button>
+      <button class="btn btn-sub" id="copyText">텍스트 복사하기</button>
+    </div>
+    <button class="btn btn-ghost" id="retry">테스트 다시 하기</button>
+
+    <a class="threads-btn" href="https://www.threads.com/@unicorn.82419234" target="_blank" rel="noopener">
+      <svg viewBox="0 0 192 192" aria-hidden="true"><path fill="currentColor" d="M141.5 88.9c-.8-.4-1.7-.8-2.5-1.2-1.5-27-16.2-42.5-41-42.6h-.3c-14.8 0-27.1 6.3-34.7 17.8l13.6 9.4c5.7-8.6 14.6-10.4 21.1-10.4h.2c8.2.1 14.4 2.4 18.4 7.1 2.9 3.4 4.8 8.1 5.8 14-7.3-1.2-15.1-1.6-23.5-1.1-23.7 1.4-38.9 15.2-37.9 34.3.5 9.7 5.3 18 13.6 23.5 7 4.6 16 6.9 25.4 6.4 12.4-.7 22.1-5.4 28.9-14 5.2-6.6 8.4-15 9.9-25.7 5.9 3.6 10.3 8.3 12.7 14 4.1 9.7 4.4 25.6-8.6 38.5-11.3 11.3-24.9 16.2-45.5 16.3-22.8-.2-40.1-7.5-51.4-21.8C35.2 139.9 29.8 120.4 29.6 96c.2-24.4 5.6-43.9 16.1-58.1C57 23.6 74.3 16.3 97.1 16.1c23 .2 40.5 7.5 52.2 21.9 5.7 7 10 15.9 12.8 26.2l15.9-4.2c-3.4-12.7-8.8-23.6-16.2-32.7C146.9 8.9 125.7.2 97.2 0h-.1C68.7.2 47.8 9 34.1 26.2 21.8 41.6 15.5 63 15.3 96v.1c.2 33 6.5 54.4 18.8 69.8 13.7 17.2 34.6 26 63 26.2h.1c25.2-.2 43-6.8 57.6-21.4 19.2-19.2 18.6-43.2 12.3-58-4.5-10.6-13.2-19.2-25.1-24.9zm-43.5 41c-10.5.6-21.4-4.1-21.9-14.2-.4-7.5 5.3-15.8 22.6-16.8 2-.1 3.9-.2 5.8-.2 6.3 0 12.2.6 17.5 1.8-2 24.8-13.7 28.8-24 29.4z"/></svg>
+      <span>스레드 @unicorn.82419234 팔로우하고<br><b>매일 AI·절세 팁 받기</b></span>
+      <span class="arrow">›</span>
+    </a>
+    <p class="fine">결과는 응답 패턴 기반 추천이며 서비스 정책·가격은 바뀔 수 있어요.<br>추천 링크에는 초대코드가 포함돼 있어요.</p>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = s => document.querySelector(s);
+
+  // ── 질문 & 점수 (A 피클 / B Muse / C 투트랙 / D 빌더) ─────────
+  const QUESTIONS = [
+    { q:"AI한테 제일 맡기고 싶은 건?", opts:[
+      { e:"📞", t:"전화·예약·일상 잡무", s:{A:3} },
+      { e:"📚", t:"긴 문서·리서치 정리", s:{B:3} },
+      { e:"💻", t:"코딩·웹페이지 제작", s:{D:3} },
+      { e:"🤝", t:"다 알아서 굴러가는 2대 비서 체제", s:{C:3} } ]},
+    { q:"주로 어디서 쓰나요?", opts:[
+      { e:"📱", t:"이동 중 스마트폰 위주", s:{A:2} },
+      { e:"🖥️", t:"PC 브라우저·작업 위주", s:{B:1, D:2} },
+      { e:"🔁", t:"둘 다", s:{C:2} } ]},
+    { q:"가장 귀찮은 순간은?", opts:[
+      { e:"😮‍💨", t:"매번 프롬프트 치고 결과만 복붙할 때", s:{A:2, C:1} },
+      { e:"🚧", t:"용량·토큰 제한 걸릴 때", s:{B:2, C:1} },
+      { e:"🛠️", t:"직접 코딩·설정해야 할 때", s:{A:1, C:2} } ]},
+    { q:"비용 기준은?", opts:[
+      { e:"🆓", t:"일단 무료로 시작", s:{A:1, B:1, C:2} },
+      { e:"💳", t:"월 유료 구독도 OK", s:{D:3} } ]},
+    { q:"영문 화면이나 간단한 초기 세팅은?", opts:[
+      { e:"🇰🇷", t:"한국어 앱이 제일 편함", s:{A:2, C:1} },
+      { e:"🌐", t:"영어·VPN 세팅도 문제없음", s:{B:2, D:1} } ]}
+  ];
+
+  // ── 서비스 & 결과 ─────────────────────────────────────────
+  const SVC = {
+    pickle:{ icon:"🥒", cls:"pk", name:"AI 비서 피클 (Pickle)", desc:"전화·예약·일정까지 대신 실행", url:"https://pickle.com/i/L6MNF84ZSSMS", code:"L6MNF84ZSSMS", cta:"피클 초대링크로 시작" },
+    muse:{ icon:"📚", cls:"mu", name:"Meta Muse", desc:"무료 10억 토큰, 긴 문서·데이터 정리", url:"https://muse.ai/join", code:"THMKSY", cta:"Meta Muse 가입하기" },
+    claude:{ icon:"✳️", cls:"cl", name:"Claude Pro", desc:"코딩·웹페이지·자동화 작업의 메인 엔진", url:"https://claude.ai", cta:"Claude 열기" },
+    aside:{ icon:"🧭", cls:"as", name:"Aside 브라우저", desc:"브라우저 작업을 AI와 함께" }
+  };
+  const RESULTS = {
+    A:{ emoji:"📱", type:"유형 A", title:"일상·실행 전담형", tag:"AI 비서 피클",
+      desc:"묻고 답하는 AI보다 ‘대신 해주는’ AI가 필요해요. 전화·예약·일정처럼 손 가는 일을 맡기면 체감이 가장 커요.",
+      tips:["예약·문의 전화는 말로 지시하고 결과만 받기","반복 일정·마감 알림을 비서에게 통째로 맡기기","한국어 앱이라 세팅 없이 바로 시작"],
+      svcs:["pickle"] },
+    B:{ emoji:"📚", type:"유형 B", title:"대용량 리서치·정리형", tag:"Meta Muse",
+      desc:"긴 보고서, 논문, 데이터 묶음을 한 번에 넣고 정리하고 싶은 타입. 토큰 걱정 없는 넉넉한 용량이 핵심이에요.",
+      tips:["PDF·회의록 여러 개를 한 번에 넣고 핵심 요약","표·데이터는 ‘비교표로 정리해줘’로 구조화","정리 결과는 노션·문서로 바로 옮기기"],
+      svcs:["muse"] },
+    C:{ emoji:"🤝", type:"유형 C", title:"무료 2대 비서 투트랙형", tag:"피클 + Meta Muse",
+      desc:"실행은 피클, 정리는 Muse. 돈 안 들이고 역할을 나눠 굴리면 ‘알아서 돌아가는’ 비서 체제가 완성돼요.",
+      tips:["일정·전화·예약 → 피클 / 문서·리서치 → Muse로 역할 분리","Muse로 정리한 할 일을 피클 일정으로 넘기기","둘 다 무료로 시작해서 부족할 때만 유료 검토"],
+      svcs:["pickle","muse"] },
+    D:{ emoji:"💻", type:"유형 D", title:"PC 빌더·자동화형", tag:"Claude Pro + Aside 브라우저",
+      desc:"직접 만들고 자동화하는 게 즐거운 타입. 코딩·웹페이지·업무 자동화는 Claude Pro를 메인으로, 브라우저 작업은 Aside로 붙이세요.",
+      tips:["웹페이지·스크립트는 Claude에게 ‘완성 파일’로 받아 바로 배포","반복 업무는 프롬프트를 템플릿화해서 재사용","GitHub Pages·Cloudflare Pages로 무료 배포","일상 잡무는 보조 비서 피클에게 분리"],
+      svcs:["claude","aside","pickle"], subNote:"보조 비서 추천" }
+  };
+
+  // ── 상태 ──────────────────────────────────────────────────
+  let idx = 0, answers = [];
+  const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id)); window.scrollTo(0,0); };
+
+  function renderQ(){
+    const Q = QUESTIONS[idx];
+    $("#bar").style.width = ((idx) / QUESTIONS.length * 100) + "%";
+    $("#step").textContent = `${idx+1}/${QUESTIONS.length}`;
+    $("#back").hidden = idx === 0;
+    const card = $("#qcard");
+    card.innerHTML = `<div class="qnum">Q${idx+1}</div><div class="qtext">${Q.q}</div><div class="opts">${
+      Q.opts.map((o,i)=>`<button class="opt${answers[idx]===i?" picked":""}" data-i="${i}"><span class="e">${o.e}</span><span>${o.t}</span></button>`).join("")}</div>`;
+    card.style.animation = "none"; void card.offsetWidth; card.style.animation = "in .3s ease";
+    card.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
+      answers[idx] = +b.dataset.i; b.classList.add("picked");
+      $("#bar").style.width = ((idx+1) / QUESTIONS.length * 100) + "%";
+      setTimeout(() => { if (idx < QUESTIONS.length - 1) { idx++; renderQ(); } else finish(); }, 220);
+    }));
+  }
+
+  function score(){
+    const s = {A:0,B:0,C:0,D:0};
+    answers.forEach((a,i) => { const add = QUESTIONS[i].opts[a].s; for (const k in add) s[k] += add[k]; });
+    const q1 = ["A","B","D","C"][answers[0]];      // 동점이면 Q1 선택 우선
+    return Object.keys(s).sort((x,y) => s[y]-s[x] || (y===q1) - (x===q1))[0];
+  }
+
+  function svcHTML(key, note){
+    const v = SVC[key];
+    const head = `<div class="icon ${v.cls}">${v.icon}</div><div><div class="bt">${v.name}</div><div class="bd">${note || v.desc}</div></div>`;
+    return `<div class="svc">
+      ${v.url ? `<a class="svc-top" href="${v.url}" target="_blank" rel="noopener sponsored">${head}<span class="arrow">›</span></a>` : `<div class="svc-top">${head}</div>`}
+      ${v.code ? `<div class="code-row"><span class="lbl">초대코드</span><code>${v.code}</code><button class="copy-code" data-code="${v.code}">복사</button></div>` : ""}
+      ${v.url && v.code ? `<a class="btn btn-sub go" href="${v.url}" target="_blank" rel="noopener sponsored">${v.cta} →</a>` : ""}
+    </div>`;
+  }
+
+  let current = null;
+  function renderResult(key){
+    current = key;
+    const r = RESULTS[key];
+    $("#result").innerHTML = `
+      <div class="rhead">
+        <div class="rlabel">나에게 맞는 AI 비서는</div>
+        <div class="remoji">${r.emoji}</div>
+        <span class="rtype">${r.type} · ${r.tag}</span>
+        <h2 class="rtitle">${r.title}</h2>
+        <p class="rdesc">${r.desc}</p>
+      </div>
+      <div class="card"><h3>추천 조합</h3>${r.svcs.map(k => svcHTML(k, key==="D" && k==="pickle" ? "보조 비서 — 일정·전화·예약은 피클에게" : null)).join("")}</div>
+      <div class="card"><h3>${key==="D" ? "개발·자동화 활용 팁" : "이렇게 쓰면 좋아요"}</h3><ul class="tips">${r.tips.map(t=>`<li>${t}</li>`).join("")}</ul></div>`;
+    document.querySelectorAll(".copy-code").forEach(b => b.addEventListener("click", async () => {
+      const ok = await copy(b.dataset.code);
+      toast(ok ? `초대코드 ${b.dataset.code} 복사 완료` : "복사에 실패했어요");
+      if (ok) { b.textContent = "복사됨 ✓"; setTimeout(() => b.textContent = "복사", 1500); }
+    }));
+    try { history.replaceState(null, "", "#r=" + key); } catch(e){}
+    show("s-result");
+  }
+
+  function finish(){ renderResult(score()); }
+
+  const pageURL = () => location.origin + location.pathname;
+  function shareText(){
+    const r = RESULTS[current];
+    let t = `🤖 내게 맞는 AI 비서 테스트 결과\n${r.emoji} ${r.type} · ${r.title}\n→ ${r.tag}\n\n${r.desc}\n`;
+    r.svcs.forEach(k => { const v = SVC[k]; if (v.code) t += `\n· ${v.name} 초대코드 ${v.code}\n  ${v.url}`; });
+    if (/^https?:/.test(location.href)) t += `\n\n👉 나도 1분 테스트 해보기: ${pageURL()}`;
+    return t;
+  }
+
+  // ── 클립보드·토스트 ────────────────────────────────────────
+  let tt;
+  function toast(m){ const el=$("#toast"); el.textContent=m; el.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>el.classList.remove("show"),1800); }
+  async function copy(text){
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch(e){
+      const ta=document.createElement("textarea"); ta.value=text; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.top="-1000px";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+      let ok=false; try{ ok=document.execCommand("copy"); }catch(_){}
+      document.body.removeChild(ta); return ok;
+    }
+  }
+
+  // ── 이벤트 ─────────────────────────────────────────────────
+  $("#start").addEventListener("click", () => { idx=0; answers=[]; renderQ(); show("s-quiz"); });
+  $("#back").addEventListener("click", () => { if (idx>0){ idx--; renderQ(); } });
+  $("#retry").addEventListener("click", () => {
+    try { history.replaceState(null, "", location.pathname); } catch(e){}
+    idx=0; answers=[]; show("s-intro");
+  });
+  $("#copyText").addEventListener("click", async () => toast(await copy(shareText()) ? "결과를 복사했어요. 카톡·스레드에 붙여넣기!" : "복사에 실패했어요"));
+  $("#share").addEventListener("click", async () => {
+    const data = { title: document.title, text: shareText() };
+    if (navigator.share) { try { await navigator.share(data); } catch(e){} }
+    else toast(await copy(shareText()) ? "공유 문구를 복사했어요" : "복사에 실패했어요");
+  });
+
+  // 공유 링크(#r=A)로 들어오면 결과 바로 보기
+  const m = location.hash.match(/r=([ABCD])/);
+  if (m) renderResult(m[1]);
+})();
+</script>
+</body>
+</html>
